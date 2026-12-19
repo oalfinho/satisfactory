@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict')
+const {solve,recipes,alternatives,belts}=require('./engine.js')
+const run=(goals,options)=>solve({goals,...options})
+assert.equal(run([['reinforced',5]]).nodes.ore.q,60)
+assert.equal(run([['reinforced',5],['plate',20]]).nodes.ore.q,90)
+assert.equal(run([['reinforced',5]],{imports:['screw']}).nodes.ore.q,45)
+assert.equal(run([['rotor',4]],{belt:60}).nodes.rotor.count,2)
+assert.equal(run([['reinforced',5.625]],{alts:['reinforced']}).nodes.wire.q,37.5)
+assert.equal(run([['beam',15],['pipe',40]]).nodes.steel.q,120)
+assert.equal(run([['steel',60]],{alts:['steel']}).nodes.coal.q,40)
+for(const id of Object.keys(recipes))for(const belt of belts)for(const alts of [[],Object.keys(alternatives)]){
+ const {list,edges}=run([[id,127.5]],{belt,alts})
+ for(const n of list){
+  const used=edges.filter(e=>e.from===n.id).reduce((s,e)=>s+e.q,0)
+  assert.ok(Math.abs(n.q-used-(id===n.id?127.5:0))<1e-6)
+  if(n.count){
+   assert.ok(n.clock<=100.000001)
+   assert.ok(Math.max(n.q,...Object.values(n.inputs))<=belt*n.count+1e-6)
+  }
+ }
+}
+console.log('OK planner')

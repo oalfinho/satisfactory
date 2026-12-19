@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict')
-const html = require('node:fs').readFileSync(__dirname+'/index.html','utf8')
+const html = require('node:fs').readFileSync(__dirname+'/aco.html','utf8')
 const {plan,parseNodes} = require('node:vm').runInNewContext(
  html.split('<script id="engine">')[1].split('</script>')[0]+';({plan,parseNodes})')
 const nodes = parseNodes('Quero uma siderurgia usando duas jazidas puras de ferro e duas normais de carvão')

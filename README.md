@@ -1,6 +1,22 @@
-# Forja
+# Forja · Planejador para Satisfactory
 
-Planejador independente de siderúrgicas para Satisfactory, em português. Baixe o arquivo index.html e abra no navegador. Funciona offline, sem conta, servidor ou dependências.
+Baixe o repositório em **Code → Download ZIP**, extraia a pasta e abra **index.html**. O app funciona sem servidor, sem conta e sem bibliotecas externas. Mantenha os arquivos juntos.
+
+## Planejador de produção
+
+1. Escolha um dos cinco projetos ou adicione produtos com suas taxas por minuto.
+2. Selecione a esteira mais rápida disponível. Marque receitas alternativas desbloqueadas e itens que já chegam de outra fábrica.
+3. Toque em um bloco do fluxo para consultar insumos por máquina e destinos. Ajuste o zoom ou arraste a área do diagrama.
+4. Use **Construção** para ver as máquinas e seus relógios e **Esteiras** para consultar as conexões. Cada destino tem sua própria rota. As linhas paralelas dividem a carga igualmente.
+5. Em **Meus planos**, salve uma cópia nomeada no navegador. O link contém as configurações no fragmento da URL. Para compartilhar por endereço web, use uma cópia hospedada.
+
+O planejador oferece 23 produtos e quatro receitas alternativas. Ele soma os insumos compartilhados, desconta as etapas externas e aumenta a quantidade de máquinas quando uma porta individual precisa de mais vazão que a esteira suporta. O cálculo parte da demanda e pressupõe recursos disponíveis. Não otimiza receitas automaticamente nem simula energia ou fluidos.
+
+Execute `node planner.test.cjs` e `node test.cjs` para testar os dois modos. Consulte a [tabela de receitas](https://satisfactory.wiki.gg/wiki/Recipes).
+
+# Siderúrgica por jazidas
+
+Planejador independente de siderúrgicas para Satisfactory, em português. Abra aco.html no navegador. Funciona offline, sem conta, servidor ou dependências.
 
 ## Primeiro projeto
 

@@ -2,162 +2,35 @@
 <html lang="pt-BR">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101619">
-<title>Forja · Planejador de Satisfactory</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#101619;color:#f5f6ef;font:16px/1.5 system-ui;--orange:#ffac50;--green:#7ce3bc;--line:#344046}
-header,.row,nav,.pair{display:flex;align-items:center;justify-content:space-between;gap:10px}
-header,main{max-width:1030px;margin:auto;padding:18px}header{font-weight:900;letter-spacing:2px}header svg{vertical-align:middle;margin-right:8px}small,label,p,summary{font-size:14px;color:#b8c6ca}small{font-weight:500;letter-spacing:0}
-h1{font-size:clamp(30px,5vw,44px);letter-spacing:-1.6px;margin:0}h2{font-size:19px;margin:0 0 12px}p{margin:6px 0 14px}
-button,input,select,textarea{font:inherit;border-radius:9px;padding:10px;border:1px solid var(--line);background:#121a1e;color:inherit;min-height:46px;max-width:100%}button,select,summary{cursor:pointer}button:hover,select:hover{border-color:var(--orange)}input,select,textarea{width:100%;margin-top:5px;color:#fff}
-nav{justify-content:start;overflow:auto;margin:20px 0}nav button{white-space:nowrap;font-size:14px;flex:1}button[aria-pressed=true],.primary{background:var(--orange);color:#171717;font-weight:bold}
-.grid{display:grid;grid-template-columns: 4fr 5fr;gap:18px;align-items:start}
-section{padding:20px;border-radius:16px;border:1px solid var(--line);background:#1b2429;min-width:0}
-.pair>*{flex:1;min-width:0}.pair{margin:12px 0}label{display:block}hr{border:none;border-top:1px solid var(--line);margin:18px 0}
-summary{padding:10px 0;color:var(--orange);font-weight:600}
-.primary,#copy{width:100%;margin-top:8px}
-#map{background:radial-gradient(#314148 1px,transparent 1px) 0 0/14px 14px,#10181c;padding:14px;border-radius:12px;text-align:center}
-.node{background:#1d2a30;border:1px solid #46565f;border-radius:10px;padding:10px 4px;font-size:14px}
-.node b{display:block;font-size:18px}.node small{display:block;font-size:13px}.steel{border-color:var(--orange);color:var(--orange)}
-.out{border-color:#468b73;color:var(--green)}.arrow{color:#93b0bd;font:24px/32px monospace}
-#map .pair{margin:0}strong{font-size:34px;color:var(--green);letter-spacing:-1px}
-#note,#error{color:#ffbf7b}li{margin-bottom:10px}ol{padding-left:22px;font-size:15px}footer{color:#95a7af;font-size:13px;margin:20px 0}
-@media(max-width:740px){.grid{grid-template-columns:1fr}section{padding:14px}main{padding:0 12px}nav{gap:5px}nav button{padding:8px 5px;font-size:13px}header{padding:14px}}
-</style>
-<header><span><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffac50" d="M1 28V13l9-6v7l9-6v7l4-3V3h6l2 25z"/><path stroke="#101619" stroke-width="4" d="M6 22h4m4 0h4m4 0h4"/></svg>FORJA</span><small>Satisfactory / 01</small></header>
+<meta name="theme-color" content="#10161c">
+<title>Forja • Planejador de fábricas</title>
+<link rel="stylesheet" href="style.css">
+<header><b><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffab55" d="M1 28V13l9-6v7l9-6v7l4-3V3h6l2 25z"/><path stroke="#101619" stroke-width="4" d="M6 22h4m4 0h4m4 0h4"/></svg> FORJA</b><a href="aco.html">Siderúrgica por jazidas ↗</a></header>
 <main>
-<h1>Planeje sua siderúrgica</h1>
-<p>Da jazida à esteira de saída. Todas as taxas em itens por minuto.</p>
-<nav aria-label="Projetos prontos"><button>Início</button><button>Duas linhas</button><button>Aço + energia</button></nav>
-<div class="grid">
-<section>
-<h2>Recursos disponíveis</h2>
-<details><summary>Descrever jazidas por texto</summary>
-<p>Comando local para quantidade e pureza. Exemplo abaixo.</p>
-<textarea id="phrase" rows="3" aria-label="Descrição das jazidas">Quero uma siderurgia usando duas jazidas puras de ferro e duas normais de carvão</textarea>
-<button class="primary" id="apply">Usar jazidas</button><p id="error" role="alert"></p></details>
-<div id="ores"></div>
-<div class="pair"><label>Mineradoras<select id="miner"><option value="60">Mk.1</option><option value="120">Mk.2</option><option value="240">Mk.3</option></select></label>
-<label>Esteira máxima<select id="belt"></select></label></div>
-<label>Carvão reservado para energia / min<input id="reserve" type="number" min="0" step="1" required></label>
+<div class="headline"><h1>Plano de produção</h1><button id="share">Copiar link</button></div>
+<div class="layout">
+<aside>
+<label>Projeto pronto<select id="preset">
+<option value="">Personalizado</option><option>Chapas reforçadas</option><option>Motores</option><option>Elevador espacial • Fase 2</option><option>Siderúrgica</option><option>Base de cobre</option>
+</select></label>
 <hr>
-<h2>Calculadora de produção</h2>
-<div class="pair"><label>Produto<select id="product"><option value="0">Lingotes</option><option value="1">Vigas</option><option value="2">Canos</option></select></label>
-<label>Meta / min<input id="target" type="number" min="1" placeholder="Máximo" step="1"></label></div>
-<small>Deixe a meta vazia para usar toda a capacidade disponível.</small>
-<button id="jump" class="primary">Ver esquema ↓</button>
+<h2>Produtos <small>itens/min</small></h2>
+<div id="goals"></div><button id="add">＋ Adicionar produto</button>
+<label>Esteira máxima<select id="belt"></select></label>
+<details><summary>Receitas alternativas</summary><div id="alts"></div></details>
+<details><summary>Itens de outra fábrica</summary><small>Marque o que já chega pronto. O plano mostra quanto trazer.</small><div id="imports"></div></details>
+<details><summary>Meus planos</summary><label>Nome do plano<input id="name" maxlength="45" placeholder="Fábrica principal"></label><button id="save">Salvar uma cópia</button><div id="saved"></div></details>
+<button id="go">Ver produção ↓</button>
+</aside>
+<section id="workspace">
+<div id="metrics"></div>
+<nav><button aria-pressed="true">Fluxo</button><button>Construção</button><button>Esteiras</button></nav>
+<div id="view"></div>
 </section>
-<section id="result" aria-live="polite"></section>
 </div>
-<footer>Forja · Projeto independente para Satisfactory. Receitas padrão, sem overclock. Configuração salva neste navegador quando disponível.</footer>
+<footer>Forja 0.2 · Planejador independente para Satisfactory · Último plano salvo neste navegador quando disponível.</footer>
 </main>
-<script id="engine">
-const belts=[60,120,270,480,780,1200]
-const products=['Lingotes','Vigas','Canos']
-function plan({iron,coal,ip,cp,miner,belt,reserve,product,target}){
- const supply=(count,purity)=>count*Math.min(belt,miner*purity)
- const fe=supply(iron,ip),carbon=supply(coal,cp),available=Math.max(0,carbon-reserve)
- const ratio=[1,4,1.5][product]
- const steel=Math.min(fe,available,target?target*ratio:Infinity)
- const lines=Math.ceil(steel/belt)
- const rate=lines?steel/lines:0
- const foundries=Math.ceil(rate/45)
- const constructors=product?Math.ceil(rate/[1,60,30][product]):0
- return {fe,carbon,available,steel,lines,rate,foundries,constructors,output:steel/ratio}
-}
-function parseNodes(raw){
- const s=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
- const nums={uma:1,um:1,duas:2,dois:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8}
- const matches=[...s.matchAll(/\b(\d+|uma?|duas|dois|tres|quatro|cinco|seis|sete|oito)\s+(?:jazidas?\s+)?(impuras?|puras?|normal|normais)\s+(?:de\s+)?(ferro|carvao)\b/g)]
- if(matches.length!==2||matches[0][3]===matches[1][3]||s.match(/\b(?:ferro|carvao)\b/g)?.length!==2)return null
- const result={}
- for(const [,n,p,r] of matches){
- const count=nums[n]||Number(n)
- if(count<1||count>8)return null
- result[r==='ferro'?'iron':'coal']=count
- result[r==='ferro'?'ip':'cp']=p.startsWith('i')?.5:p.startsWith('p')?2:1
- }
- return result
-}
-</script>
-<script>
-const $=id=>document.getElementById(id)
-const fmt=x=>x.toLocaleString('pt-BR',{maximumFractionDigits:3})
-const mk=x=>'Mk.'+(1+belts.findIndex(b=>b>=x))
-$('belt').innerHTML=belts.map(b=>`<option value="${b}">${mk(b)} · ${b}</option>`).join('')
-$('ores').innerHTML=[['Ferro','iron','ip'],['Carvão','coal','cp']].map(([name,id,p])=>
- `<div class="pair"><label>${name} · jazidas<input type="number" min="1" max="8" required id="${id}"></label>
- <label>Pureza<select id="${p}"><option value="0.5">Impura</option><option value="1">Normal</option><option value="2">Pura</option></select></label></div>`).join('')
-const base={iron:2,ip:2,coal:2,cp:1,miner:120,belt:120,reserve:0,product:0,target:0}
-const presets=[{...base,iron:1,coal:1,miner:60,belt:60},base,{...base,iron:1,reserve:120,product:2}]
-const buttons=[...document.querySelectorAll('nav button')]
-function fill(values){
- for(const key of Object.keys(base))if(key in values)$(key).value=key==='target'&&!values[key]?'':values[key]
- render()
-}
-buttons.forEach((b,i)=>b.onclick=()=>fill(presets[i]))
-$('apply').onclick=()=>{
- const nodes=parseNodes($('phrase').value)
- $('error').textContent=nodes?'Jazidas atualizadas. Os outros ajustes foram mantidos.':'Informe de 1 a 8 jazidas por recurso. Exemplo: 2 puras de ferro e 2 normais de carvão.'
- if(nodes)fill(nodes)
-}
-$('jump').onclick=()=> $('result').scrollIntoView({behavior:'smooth'})
-const arrow='<div class="arrow">↓</div>'
-function node(title,body,style=''){
- return `<div class="node ${style}"><b>${title}</b><small>${body}</small></div>`
-}
-function render(){
- const result=$('result')
- const keys=Object.keys(base)
- const v=Object.fromEntries(keys.map(k=>[k,+$(k).value]))
- buttons.forEach((b,i)=>b.setAttribute('aria-pressed',keys.every(k=>presets[i][k]===v[k])))
- if(keys.some(k=>!$(k).checkValidity())){
- result.textContent='Use de 1 a 8 jazidas. Informe uma reserva inteira a partir de zero e uma meta inteira positiva ou vazia.'
- return
- }
- try{localStorage.setItem('forja1',JSON.stringify(v))}catch{}
- const {fe,carbon,available,steel,lines,rate,foundries,constructors,output}=plan(v)
- const name=products[v.product]
- if(!lines){
- result.textContent=`Há ${carbon} de carvão/min e a reserva é de ${fmt(v.reserve)}/min. Aumente a extração ou reduza a reserva para produzir aço.`
- return
- }
- const clock=fmt(100*rate/(45*foundries))
- const speed=fmt(100*rate/((v.product===1?60:30)*constructors||1))
- const limit=fe===available?'ferro e carvão':fe<available?'ferro':'carvão'
- const note=v.target&&output>=v.target?'Meta atingida.':(v.target?'Meta acima da capacidade. ':'')+'Limite de produção por '+limit+'.'
- const input=name=>node(name,fmt(rate)+'/min · '+mk(rate))
- const clipped=v.miner*Math.max(v.ip,v.cp)>v.belt
- const steps=[
- v.reserve?`Separe ${v.reserve} de carvão/min para a energia antes de alimentar as fundições.`:'',
- lines===v.iron&&lines===v.coal&&!v.reserve?'Ligue uma mineradora de ferro e uma de carvão a cada linha.':`Distribua ${fmt(steel)}/min de cada recurso entre ${lines} linha(s). Use divisores para repartir uma fonte ou juntadores para somar fontes do mesmo tipo, até ${v.belt}/min por esteira.`,
- foundries>1?`Passe duas esteiras ${mk(rate)} paralelas atrás das fundições. Em cada esteira, instale ${foundries-1} divisor(es), um por máquina até a penúltima. Ligue as pontas à última.`:'Ligue uma esteira de cada recurso às duas entradas da fundição.',
- `Ajuste cada fundição para ${clock}% (≈ ${fmt(rate/foundries)} lingotes/min). ${foundries>1?'Use ramais Mk.1 e junte as saídas em uma '+mk(rate)+' por linha.':''}`,
- constructors?`Leve os lingotes ${constructors>1?'por divisores em série aos construtores':'ao construtor'}. Selecione ${name.toLowerCase()} de aço e ajuste cada máquina para ${speed}%.`:'',
- `Envie a produção ao armazém por ${lines} esteira(s) ${mk(output/lines)}. ${lines>1&&output<=v.belt?'Se juntar as linhas, use '+mk(output)+'.':''}`
- ].filter(Boolean)
- result.innerHTML=`<small>${name} de aço · produção total</small>
- <div><strong>${fmt(output)}</strong> / min</div>
- <p id="note">${note} ${clipped?'A esteira limita a extração na saída da mineradora.':''}</p>
- <h2>${lines===1?'Linha única':'Repita esta linha '+lines+' vezes'}</h2>
- <div id="map"><div class="pair">${input('Ferro')}${input('Carvão')}</div>
- <div class="pair">${arrow}${arrow}</div>
- ${node(foundries+' × Fundição',clock+'% cada · '+fmt(rate)+' lingotes/min','steel')}
- ${constructors?arrow+node(constructors+' × Construtor',speed+'% cada · entrada '+mk(rate)):''}
- ${arrow}${node(fmt(output/lines)+' '+name.toLowerCase()+'/min','Saída '+mk(output/lines),'out')}</div>
- <p>Total de máquinas de produção · ${lines*foundries} fundição(ões) e ${lines*constructors} construtor(es).</p>
- <small>Capacidade livre após a reserva · Ferro ${fmt(fe-steel)}/min · Carvão ${fmt(available-steel)}/min</small>
- <hr><h2>Como conectar</h2><ol>${steps.map(s=>'<li>'+s+'</li>').join('')}</ol>
- <button id="copy">Copiar plano</button>`
- $('copy').onclick=async()=>{
- const message=result.innerText.split('Copiar plano')[0]
- try{await navigator.clipboard.writeText(message);$('copy').textContent='Plano copiado ✓'}
- catch{const area=document.createElement('textarea');area.value=message;area.readOnly=true; result.append(area);area.select()}
- }
-}
-for(const k of Object.keys(base))$(k).oninput=render
-let initial=base
-try{const saved=JSON.parse(localStorage.getItem('forja1'));if(saved)initial={...base,...saved}}catch{}
-fill(initial)
-</script>
+<div role="status" id="status" hidden></div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
 </html>
