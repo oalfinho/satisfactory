@@ -23,7 +23,7 @@ const alternatives={
 }
 const belts=[60,120,270,480,780,1200]
 const ceil=n=>Math.max(1,Math.ceil(n-1e-9))
-function solve({goals,imports=[],alts=[],belt=120}){
+function solve({goals,imports=[],alts=[],belt=120,extra={}}){
  const nodes={}, edges=[]
  function visit(id,q){
   if(!nodes[id]) nodes[id]={id,q:0,level:0,inputs:{},count:0}
@@ -38,6 +38,8 @@ function solve({goals,imports=[],alts=[],belt=120}){
   // A single port cannot accept more than one belt, even in parallel layouts.
   const load=node.q/out
   node.count=ceil(load*Math.max(1,out/belt,...Object.values(inputs).map(n=>n/belt)))
+  node.minimum=node.count
+  node.count+=extra[id]||0
   node.clock=100*load/node.count
   for(const [key,n] of Object.entries(inputs)){
    const amount=q*n/out

@@ -4,6 +4,8 @@ Baixe o repositório em **Code → Download ZIP**, extraia a pasta e abra **inde
 
 ## Planejador de produção
 
+Use **Mover** para arrastar grupos de máquinas e **Concluir** para voltar à navegação. **Organizar** restaura as posições automáticas. Selecione um bloco para adicionar máquinas e dividir a carga. Em **Esteiras**, ajuste as linhas paralelas por conexão. O mínimo necessário é mantido automaticamente. As posições e os ajustes acompanham o plano salvo ou compartilhado. As conexões seguem a receita selecionada.
+
 1. Escolha um dos cinco projetos ou adicione produtos com suas taxas por minuto.
 2. Selecione a esteira mais rápida disponível. Marque receitas alternativas desbloqueadas e itens que já chegam de outra fábrica.
 3. Toque em um bloco do fluxo para consultar insumos por máquina e destinos. Ajuste o zoom ou arraste a área do diagrama.

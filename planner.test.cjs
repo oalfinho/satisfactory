@@ -20,3 +20,8 @@ for(const id of Object.keys(recipes))for(const belt of belts)for(const alts of [
  }
 }
 console.log('OK planner')
+const custom=run([['rotor',4]],{belt:60,extra:{rotor:2}})
+assert.equal(custom.nodes.rotor.count,4)
+assert.equal(custom.nodes.rotor.clock,25)
+assert.equal(custom.nodes.screw.q,100)
+assert.equal(custom.total,run([['rotor',4]],{belt:60}).total+2)
