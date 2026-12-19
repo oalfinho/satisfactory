@@ -25,3 +25,16 @@ assert.equal(custom.nodes.rotor.count,4)
 assert.equal(custom.nodes.rotor.clock,25)
 assert.equal(custom.nodes.screw.q,100)
 assert.equal(custom.total,run([['rotor',4]],{belt:60}).total+2)
+const {layout,validFloor}=require('./floors.js')
+const p={cols:8,rows:14,places:{}}
+const factory=run([['reinforced',5]])
+let result=layout(factory.list,p)
+assert.equal(result.missing,0)
+assert.equal(result.units.length,factory.total)
+for(const g of result.grids)assert.equal(g.slice(24,40).filter(Boolean).length,0)
+p.places.reinforced_0=[4,0,0,true]
+assert.ok(validFloor(p))
+assert.equal(layout(factory.list,p).grids[4][0].n.id,'reinforced')
+p.places.reinforced_0=[4,0,3,false]
+assert.equal(layout(factory.list,p).grids[4].length,0)
+assert.ok(layout(run([['plate',10000]]).list,p).missing>0)

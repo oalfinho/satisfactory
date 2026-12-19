@@ -13,7 +13,7 @@ function notice(text){
 function valid(s){
  const map=(value,check)=>value===undefined||(value&&typeof value==='object'&&!Array.isArray(value)&&Object.entries(value).every(([k,v])=>check(k,v)))
  const count=v=>Number.isInteger(v)&&v>=0&&v<=999
- return s && map(s.extra,(k,v)=>items.includes(k)&&count(v)) &&
+ return s && validFloor(s.floor) && map(s.extra,(k,v)=>items.includes(k)&&count(v)) &&
  map(s.parallel,(k,v)=>/^[a-z]+-[a-z]+$/.test(k)&&count(v)) &&
  map(s.positions,(k,v)=>Object.hasOwn(names,k)&&Array.isArray(v)&&v.length===2&&v.every(x=>Number.isFinite(x)&&x>=0&&x<=12000)) &&
  belts.includes(s.belt) && Array.isArray(s.goals)&&s.goals.length>0&&s.goals.length<=items.length &&
@@ -30,7 +30,8 @@ function write(key,value){
 }
 function load(next,preset=0){
  if(!valid(next))return notice('Não foi possível carregar este plano.')
- state={extra:{},parallel:{},positions:{},...structuredClone(next)}
+ selectedUnit="";floorNo=1
+ state={floor:{cols:8,rows:14,places:{}},extra:{},parallel:{},positions:{},...structuredClone(next)}
  moving=false
  $('preset').selectedIndex=preset
  $('belt').value=state.belt
@@ -119,6 +120,7 @@ function info(){
 function render(){
  if(!plan)return
  if(tab===0)return graph()
+ if(tab===3)return floorView()
  const rows=tab===1?plan.list.filter(n=>n.count).map(n=>`<div class="line"><b>${names[n.id]}</b><span>${title(n)}</span><small>${state.alts.includes(n.id)?alternatives[n.id][0]+' · ':''}${fmt(n.q/n.count)}/min por máquina · ${fmt(n.q)}/min no total</small></div>`):
  routes().map(e=>`<div class="line"><b>${names[e.from]} → ${dest(e)}</b><span>${fmt(e.q)}/min</span><small>${transport(e)}</small>${stepper("parallel",e.from+"-"+e.to,"Linhas extras")}</div>`)
  $('view').innerHTML='<div class="hint">'+(tab===1?'¹ Sem mineradoras. Ajuste todas as máquinas de cada grupo para o percentual indicado.':'Cada conexão usa linhas independentes com carga igual. Use divisores para repartir e juntadores para somar fluxos do mesmo item.')+'</div>'+rows.join('')

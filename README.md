@@ -2,6 +2,10 @@
 
 Baixe o repositório em **Code → Download ZIP**, extraia a pasta e abra **index.html**. O app funciona sem servidor, sem conta e sem bibliotecas externas. Mantenha os arquivos juntos.
 
+## Planta por andares
+
+Abra **Planta** para distribuir a produção em quatro andares de 8 × 14 fundações. As fileiras 4 e 5 ficam reservadas. Selecione uma máquina, escolha o andar, gire se necessário e toque no destino. **Reorganizar** restaura a distribuição automática. A área reservada é aproximada. Verifique folgas e conexões no jogo. O quarto andar começa vazio.
+
 ## Planejador de produção
 
 Use **Mover** para arrastar grupos de máquinas e **Concluir** para voltar à navegação. **Organizar** restaura as posições automáticas. Selecione um bloco para adicionar máquinas e dividir a carga. Em **Esteiras**, ajuste as linhas paralelas por conexão. O mínimo necessário é mantido automaticamente. As posições e os ajustes acompanham o plano salvo ou compartilhado. As conexões seguem a receita selecionada.
