@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10161c">
 <title>Forja • Planejador de fábricas</title>
-<link rel="stylesheet" href="style.css?v=05">
+<link rel="stylesheet" href="style.css?v=051">
 <header><b><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffab55" d="M1 28V13l9-6v7l9-6v7l4-3V3h6l2 25z"/><path stroke="#101619" stroke-width="4" d="M6 22h4m4 0h4m4 0h4"/></svg> FORJA</b><a href="aco.html">Siderúrgica por jazidas ↗</a></header>
 <main>
 <div class="headline"><h1>Plano de produção</h1><button id="share">Copiar link</button></div>
@@ -13,6 +13,13 @@
 <label>Projeto pronto<select id="preset">
 <option value="">Personalizado</option><option>Chapas reforçadas</option><option>Motores</option><option>Elevador espacial • Fase 2</option><option>Siderúrgica</option><option>Base de cobre</option>
 </select></label>
+<hr>
+<form id="foundation">
+<h2>Fundação <small>por andar</small></h2>
+<label for="size">X (altura) × Y (largura)</label>
+<div class="group"><input id="size" type="text" maxlength="24" placeholder="10x14" autocomplete="off" aria-describedby="area"><button type="submit">Aplicar</button></div>
+<output id="area" for="size" aria-live="polite"></output>
+</form>
 <hr>
 <h2>Produtos <small>itens/min</small></h2>
 <div id="goals"></div><button id="add">＋ Adicionar produto</button>
@@ -28,10 +35,10 @@
 <div id="view"></div>
 </section>
 </div>
-<footer>Forja 0.5 · Planejador independente para Satisfactory · Último plano salvo neste navegador quando disponível.</footer>
+<footer>Forja 0.5.1 · Planejador independente para Satisfactory · Último plano salvo neste navegador quando disponível.</footer>
 </main>
 <div role="status" id="status" hidden></div>
-<script src="engine.js?v=05"></script>
-<script src="logistics.js?v=05"></script>
-<script src="floors.js?v=05"></script><script src="app.js?v=05"></script>
+<script src="engine.js?v=051"></script>
+<script src="logistics.js?v=051"></script>
+<script src="floors.js?v=051"></script><script src="app.js?v=051"></script>
 </html>

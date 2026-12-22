@@ -4,7 +4,13 @@ Baixe o repositório em **Code → Download ZIP**, extraia a pasta e abra **inde
 
 ## Planta por andares
 
-Abra **Planta** para distribuir a produção em quatro andares de 8 × 14 fundações. As fileiras 4 e 5 ficam reservadas. Selecione uma máquina, escolha o andar, gire se necessário e toque no destino. **Reorganizar** restaura a distribuição automática. A área reservada é aproximada. Verifique folgas e conexões no jogo. O quarto andar começa vazio.
+Em **Fundação**, informe **X × Y** e toque em **Aplicar**. X é a altura da planta em fileiras e Y é a largura em colunas. A medida vale para os quatro andares. Cada lado aceita de 6 a 24 fundações.
+
+Por exemplo, `10x14` cria 10 fileiras e 14 colunas. Por andar, são 140 fundações no total, 28 reservadas para o corredor e 112 utilizáveis antes de posicionar equipamentos. Planos novos iniciam em 8 × 14. Os planos antigos mantêm a orientação salva.
+
+Use **Planta → Editar área** para alterar as medidas. A ampliação preserva as posições. Ao reduzir, o app pede confirmação para redistribuir máquinas que não cabem e bloqueia cortes em componentes, curvas ou máquinas conectadas que ficariam sem espaço.
+
+Abra **Planta** para distribuir a produção. As fileiras 4 e 5 ficam reservadas. Selecione uma máquina, escolha o andar, gire se necessário e toque no destino. **Reorganizar** restaura a distribuição automática. A área reservada é aproximada. Verifique folgas e conexões no jogo. O quarto andar começa vazio.
 
 ## Planejador de produção
 

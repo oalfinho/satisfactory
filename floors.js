@@ -49,6 +49,37 @@ function validFloor(p){
  return p===undefined||!!(p&&inRange(p.cols,6,24)&&inRange(p.rows,6,24)&&p.places&&typeof p.places==='object'&&!Array.isArray(p.places)&&
  Object.entries(p.places).every(([k,a])=>/^[a-z]+_\d+$/.test(k)&&Array.isArray(a)&&a.length===4&&inRange(a[0],1,4)&&inRange(a[1],0,23)&&inRange(a[2],0,23)&&typeof a[3]==='boolean'))
 }
+// Foundation dimensions use X = rows and Y = columns. Existing tile
+// coordinates remain [column, row] so shared plans keep their orientation.
+function parseSize(text){
+ const match=/^\s*(\d{1,2})\s*[xX×]\s*(\d{1,2})\s*$/.exec(text)
+ if(!match)return null
+ const rows=Number(match[1]),cols=Number(match[2])
+ return validFloor({rows,cols,places:{}})?{rows,cols}:null
+}
+function areaOf({rows,cols}){
+ return {total:rows*cols,corridor:2*cols,usable:(rows-2)*cols}
+}
+function resizePlan(p,list,{rows,cols}){
+ const outside=(x,y)=>x>=cols||y>=rows
+ if(p.net?.parts.some(v=>outside(v.x,v.y))||p.net?.links.some(l=>l.via.some(pt=>outside(...pt)))){
+  return {error:'Há componentes ou curvas fora da nova área. Reposicione-os antes de reduzir.'}
+ }
+ const places={}
+ let displaced=0
+ for(const u of layout(list,p).units){
+  if(!u.floor)continue
+  if(outside(u.x+u.width-1,u.y+u.height-1))displaced++
+  else places[u.key]=[u.floor,u.x,u.y,u.rot]
+ }
+ const next={...p,rows,cols,places}
+ const result=layout(list,next)
+ const present=new Set(result.units.filter(u=>u.floor).map(u=>u.key))
+ if(p.net?.links.some(l=>[l.a,l.b].some(k=>!k.startsWith('L')&&!present.has(k)))){
+  return {error:'Uma máquina conectada ficaria sem espaço. Aumente a área ou mova a máquina primeiro.'}
+ }
+ return {next,displaced,missing:result.missing}
+}
 let floorNo=1,selectedUnit='',turned=false
 function floorView(){
  const p=state.floor
@@ -56,7 +87,7 @@ function floorView(){
  const {units,grids,missing}=layout(plan.list,p)
  const here=units.filter(u=>u.floor===floorNo)
  const selected=units.find(u=>u.key===selectedUnit)
- const options=n=>Array.from({length:19},(_,i)=>`<option ${i+6===n?'selected':''}>${i+6}</option>`).join('')
+ const area=areaOf(p)
  const caption=u=>u.label+' · '+names[u.n.id]
  const list=units.filter(u=>!u.floor||u.floor===floorNo||u===selected)
  const grid=grids[floorNo]
@@ -70,18 +101,20 @@ function floorView(){
  }
  $('view').innerHTML=`<div class="plant">
  <div class="floorbar">${['Fornos','Construção','Montagem','Reserva'].map((s,i)=>`<button aria-pressed="${i+1===floorNo}" data-floor="${i+1}">${i+1}º <small>${s}</small></button>`).join('')}</div>
- <div class="group"><label>Colunas<select id="cols">${options(cols)}</select></label><label>Fileiras<select id="rows">${options(rows)}</select></label><button id="auto">Reorganizar</button></div>
- <p>${here.length} ${here.length===1?'máquina':'máquinas'} · ${cols*rows-grid.filter(Boolean).length-2*cols-devices.length} fundações livres fora do corredor</p>
+ <div class="size-summary"><b>${rows} × ${cols} · ${area.total} fundações</b><button id="changeSize">Editar área</button></div>
+ <small>↕ X · ${rows} fileiras &nbsp; ↔ Y · ${cols} colunas</small>
+ <p>${area.corridor} no corredor · ${area.usable} utilizáveis · ${area.usable-grid.filter(Boolean).length-devices.length} livres</p>
+ <div class="size-summary"><span>${here.length} ${here.length===1?'máquina':'máquinas'}</span><button id="auto">Reorganizar</button></div>
  ${missing?`<p class="warning">${missing} sem espaço. Amplie a planta ou leve máquinas para outro andar.</p>`:''}
  <div class="modes"><button id="machines" aria-pressed="${!wiring}">Máquinas</button><button id="logistics" aria-pressed="${wiring}">Conexões</button></div>
  <div id="wireControls"></div>
  <div ${wiring?'hidden':''}><label>Máquina<select id="pick"><option value="">Selecione na planta ou aqui</option>${list.map(u=>`<option value="${u.key}" ${u===selected?'selected':''}>${caption(u)} · ${u.floor?u.floor+'º':'sem espaço'}</option>`).join('')}</select></label>
- ${selected?`<div class="group"><button id="rotate">Girar ↻</button><small>${turned?selected.h:selected.w} × ${turned?selected.w:selected.h} · Toque no canto superior esquerdo do destino.</small></div>`:'<p>Selecione uma máquina e toque no destino. Você pode trocar de andar antes de posicionar.</p>'}
- </div><div class="floor-scroll"><div id="tiles" style="grid-template-columns:repeat(${cols},1fr);min-width:${cols*36}px">${cells}</div></div>
+ ${selected?`<div class="group"><button id="rotate">Girar ↻</button><small>${turned?selected.w:selected.h} × ${turned?selected.h:selected.w} · Toque no canto superior esquerdo do destino.</small></div>`:'<p>Selecione uma máquina e toque no destino. Você pode trocar de andar antes de posicionar.</p>'}
+ </div><div class="floor-scroll"><div id="tiles" style="grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr);aspect-ratio:${cols}/${rows};min-width:${cols*38}px;max-width:${cols*54}px">${cells}</div></div>
  <p>Laranja · entrada. Verde · saída. As faixas reservam as fileiras 4 e 5.</p>
  <small>Traçado esquemático. As setas indicam o sentido. Confira no jogo a altura, as curvas e as colisões do caminho.</small>
  <div id="netList"></div>
- ${here.map(u=>`<div class="line"><b>${caption(u)}</b><span>${fmt(u.n.q/u.n.count)}/min</span><small>${u.n.machine} · ${fmt(u.n.clock)}% · Coluna ${u.x+1}, fileira ${u.y+1}</small><small>Entradas · ${Object.entries(u.n.inputs).map(([id,q])=>names[id]+' '+fmt(q/u.n.count)+'/min').join(' + ')}<br>Saída · ${names[u.n.id]} ${fmt(u.n.q/u.n.count)}/min</small></div>`).join('')}
+ ${here.map(u=>`<div class="line"><b>${caption(u)}</b><span>${fmt(u.n.q/u.n.count)}/min</span><small>${u.n.machine} · ${fmt(u.n.clock)}% · X ${u.y+1} · Y ${u.x+1}</small><small>Entradas · ${Object.entries(u.n.inputs).map(([id,q])=>names[id]+' '+fmt(q/u.n.count)+'/min').join(' + ')}<br>Saída · ${names[u.n.id]} ${fmt(u.n.q/u.n.count)}/min</small></div>`).join('')}
  </div>`
  const scroll=document.querySelector('.floor-scroll')
  function refresh(){
@@ -96,13 +129,10 @@ function floorView(){
  for(const b of document.querySelectorAll('[data-floor]'))b.onclick=()=>{cancelLine();floorNo=+b.dataset.floor;refresh()}
  $('pick').onchange=()=>pick(units.find(u=>u.key===$('pick').value))
  if(selected)$('rotate').onclick=()=>{turned=!turned;refresh()}
- for(const key of ['rows','cols'])$(key).onchange=()=>{
-  const next=+$(key).value
-  if(p.net?.parts.some(v=>(key==='cols'?v.x:v.y)>=next)||p.net?.links.some(l=>l.via.some(pt=>pt[key==='cols'?0:1]>=next))){
-   $(key).value=p[key];return notice('Remova as conexões ou componentes fora da nova área.')
-  }
-  if(Object.keys(p.places).length&&!confirm('Alterar as dimensões reorganiza os quatro andares. Continuar?')){$(key).value=p[key];return}
-  p[key]=next;p.places={};cancelLine();pick(null)
+ $('changeSize').onclick=()=>{
+  $('foundation').scrollIntoView({block:'center'})
+  $('size').focus()
+  $('size').select()
  }
  $('auto').onclick=()=>{if(confirm('Restaurar as posições automáticas dos quatro andares?')){p.places={};cancelLine();pick(null)}}
  $('tiles').onclick=e=>{
@@ -119,4 +149,4 @@ function floorView(){
  }
  networkView({p,units,grids,refresh})
 }
-if(typeof module!=='undefined')module.exports={layout,validFloor}
+if(typeof module!=='undefined')module.exports={layout,validFloor,parseSize,areaOf,resizePlan}

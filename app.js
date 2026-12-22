@@ -32,7 +32,8 @@ function load(next,preset=0){
  if(!valid(next))return notice('Não foi possível carregar este plano.')
  resetWiring()
  selectedUnit="";floorNo=1
- state={floor:{cols:8,rows:14,places:{}},extra:{},parallel:{},positions:{},...structuredClone(next)}
+ state={floor:{cols:14,rows:8,places:{}},extra:{},parallel:{},positions:{},...structuredClone(next)}
+ syncSize()
  moving=false
  $('preset').selectedIndex=preset
  $('belt').value=state.belt
@@ -250,7 +251,43 @@ function graph(){
 }
 $('belt').innerHTML=belts.map((n,i)=>`<option value="${n}">Mk.${i+1} · ${n}/min</option>`).join('')
 $('belt').onchange=()=>{state.belt=+$('belt').value;calculate(true)}
-function preset(i){load({goals:examples[i],imports:[],alts:[],belt:120},i)}
+function showSize(){
+ const size=parseSize($('size').value)
+ const changed=size&&(size.rows!==state.floor.rows||size.cols!==state.floor.cols)
+ $('size').setAttribute('aria-invalid',String(!size))
+ $('area').textContent=size?
+  `${size.rows} fileiras × ${size.cols} colunas · ${areaOf(size).total} fundações${changed?' · Aplique para atualizar':''}`:
+  'Use de 6 a 24 por lado. Exemplo: 10x14.'
+ return size
+}
+function syncSize(){
+ $('size').value=state.floor.rows+' × '+state.floor.cols
+ showSize()
+}
+$('size').oninput=showSize
+$('foundation').onsubmit=e=>{
+ e.preventDefault()
+ const size=showSize()
+ if(!size)return $('size').focus()
+ if(!plan)return notice('Revise as quantidades dos produtos.')
+ const p=state.floor
+ if(size.rows!==p.rows||size.cols!==p.cols){
+  const {error,next,displaced,missing}=resizePlan(p,plan.list,size)
+  if(error)return notice(error)
+  if(displaced&&!confirm(`A nova área exige reposicionar ${displaced} máquina(s). Sem espaço após a mudança: ${missing}. Aplicar aos quatro andares?`))return syncSize()
+  state.floor=next
+  selectedUnit=''
+  cancelLine()
+  write('forja.current',state)
+ }
+ syncSize()
+ tabs[3].click()
+ $('workspace').scrollIntoView({block:'start'})
+}
+function preset(i){
+ const {rows=8,cols=14}=state?.floor||{}
+ load({floor:{rows,cols,places:{}},goals:examples[i],imports:[],alts:[],belt:120},i)
+}
 $('preset').onchange=()=>{if($('preset').selectedIndex)preset($('preset').selectedIndex)}
 $('add').onclick=()=>{
  const id=items.find(k=>!state.goals.some(g=>g[0]===k))
