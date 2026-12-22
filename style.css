@@ -85,3 +85,11 @@ button:disabled{opacity:.38;cursor:default}
 #foundation:has([aria-invalid=true]) #area{color:var(--accent)}
 .size-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin:10px 0}
 .size-summary button{font-size:14px}
+.zone-editor{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center}
+.zone-editor label{min-width:0}
+.zone-editor .scope{display:flex;align-items:center;gap:6px}
+.zone-editor input{margin:0;width:22px;height:22px;min-height:0;flex:none}
+#tiles .stairs{background:#285580;color:#d5ecff;opacity:1;font-size:19px}
+#tiles .held{background:#583350;color:#ffcaee;opacity:1}
+#tiles button[aria-pressed=true]{outline:3px solid #fff;outline-offset:-3px}
+@media(max-width:390px){.modes button{padding:5px;font-size:13px}}

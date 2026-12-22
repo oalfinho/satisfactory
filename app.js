@@ -31,6 +31,7 @@ function write(key,value){
 function load(next,preset=0){
  if(!valid(next))return notice('Não foi possível carregar este plano.')
  resetWiring()
+ resetAreas()
  selectedUnit="";floorNo=1
  state={floor:{cols:14,rows:8,places:{}},extra:{},parallel:{},positions:{},...structuredClone(next)}
  syncSize()
@@ -72,7 +73,7 @@ function controls(){
 }
 function edit(){controls();calculate(true)}
 function calculate(changed=false){
- if(changed)cancelLine()
+ if(changed){cancelLine();anchor=null;undoArea=null}
  if(changed)$('preset').selectedIndex=0
  if(document.querySelector('#goals input:invalid')){
   plan=null
@@ -272,9 +273,11 @@ $('foundation').onsubmit=e=>{
  if(!plan)return notice('Revise as quantidades dos produtos.')
  const p=state.floor
  if(size.rows!==p.rows||size.cols!==p.cols){
-  const {error,next,displaced,missing}=resizePlan(p,plan.list,size)
+  const {error,next,displaced,missing,removed}=resizePlan(p,plan.list,size)
   if(error)return notice(error)
   if(displaced&&!confirm(`A nova área exige reposicionar ${displaced} máquina(s). Sem espaço após a mudança: ${missing}. Aplicar aos quatro andares?`))return syncSize()
+  if(removed&&!confirm('A redução corta marcações de área. Aplicar mesmo assim?'))return syncSize()
+  anchor=null;undoArea=null
   state.floor=next
   selectedUnit=''
   cancelLine()
@@ -285,8 +288,8 @@ $('foundation').onsubmit=e=>{
  $('workspace').scrollIntoView({block:'start'})
 }
 function preset(i){
- const {rows=8,cols=14}=state?.floor||{}
- load({floor:{rows,cols,places:{}},goals:examples[i],imports:[],alts:[],belt:120},i)
+ const {rows=8,cols=14,areas}=state?.floor||{}
+ load({floor:{rows,cols,areas,places:{}},goals:examples[i],imports:[],alts:[],belt:120},i)
 }
 $('preset').onchange=()=>{if($('preset').selectedIndex)preset($('preset').selectedIndex)}
 $('add').onclick=()=>{

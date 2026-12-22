@@ -63,7 +63,7 @@ function networkView({p,units,grids,refresh}){
  for(const part of net.parts){
   for(let f=Math.min(part.floor,part.end);f<=Math.max(part.floor,part.end);f++){
    const i=part.y*p.cols+part.x,k=f+':'+i
-   if(part.x>=p.cols||part.y>=p.rows||grids[f][i]||[3,4].includes(part.y)||byCell.has(k))blocked.add(part.key)
+   if(part.x>=p.cols||part.y>=p.rows||grids[f][i]||mask(p,f)[i]!=='.'||byCell.has(k))blocked.add(part.key)
    byCell.set(k,part)
   }
  }
@@ -138,7 +138,7 @@ function networkView({p,units,grids,refresh}){
   if(tool!=='wire'){
    const end=tool==='lift'?targetFloor:floor
    for(let f=Math.min(floor,end);f<=Math.max(floor,end);f++){
-    if(grids[f][y*p.cols+x]||byCell.has(f+':'+(y*p.cols+x)))return notice('Posição ocupada no '+f+'º andar.')
+    if(mask(p,f)[y*p.cols+x]!=='.'||grids[f][y*p.cols+x]||byCell.has(f+':'+(y*p.cols+x)))return notice('Posição ocupada no '+f+'º andar.')
    }
    let id=1
    while(map.has('L'+id))id++

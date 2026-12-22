@@ -44,7 +44,7 @@ assert.ok(layout(run([['plate',10000]]).list,p).missing>0)
 const {parseSize,areaOf,resizePlan}=require('./floors.js')
 for(const input of ['10x14',' 10 × 14 ','10 X 14']){
  assert.deepEqual(parseSize(input),{rows:10,cols:14})
- assert.deepEqual(areaOf(parseSize(input)),{total:140,corridor:28,usable:112})
+ assert.deepEqual(areaOf(parseSize(input)),{total:140,corridor:28,stairs:0,reserved:0,usable:112})
 }
 for(const input of ['10','0x14','10x25','10.5x14','10x14x2','-10x14'])assert.equal(parseSize(input),null)
 assert.equal(areaOf(parseSize('14x10')).corridor,20)

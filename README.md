@@ -10,7 +10,17 @@ Por exemplo, `10x14` cria 10 fileiras e 14 colunas. Por andar, são 140 fundaç�
 
 Use **Planta → Editar área** para alterar as medidas. A ampliação preserva as posições. Ao reduzir, o app pede confirmação para redistribuir máquinas que não cabem e bloqueia cortes em componentes, curvas ou máquinas conectadas que ficariam sem espaço.
 
-Abra **Planta** para distribuir a produção. As fileiras 4 e 5 ficam reservadas. Selecione uma máquina, escolha o andar, gire se necessário e toque no destino. **Reorganizar** restaura a distribuição automática. A área reservada é aproximada. Verifique folgas e conexões no jogo. O quarto andar começa vazio.
+Abra **Planta** para distribuir a produção. As fileiras 4 e 5 começam reservadas como corredor. Selecione uma máquina, escolha o andar, gire se necessário e toque no destino. **Reorganizar** restaura a distribuição automática. A área reservada é aproximada. Verifique folgas e conexões no jogo. O quarto andar começa vazio.
+
+## Áreas por andar
+
+Em **Planta → Áreas**, selecione **Corredor**, **Escada**, **Reserva** ou **Liberar**. Toque em uma casa para editar uma fundação, uma fileira ou uma coluna. Para um retângulo, toque nos dois cantos opostos. Ative **Aplicar nos quatro andares** para alinhar as escadas. **Desfazer** restaura a última edição enquanto o modo permanece aberto.
+
+Uma marcação substitui a anterior na mesma casa. Por exemplo, para deslocar um corredor, libere as fileiras antigas e marque as novas. O contador mostra a área utilizável e as casas ainda livres em cada andar. A planta preserva as marcações ao salvar ou trocar de projeto pronto. Ao ampliar um piso personalizado, as casas novas começam livres.
+
+A distribuição automática respeita as marcações. Se houver máquinas sem conexões na área escolhida, confirme a redistribuição. Máquinas conectadas, componentes, pontos de curva e posições atravessadas por elevadores impedem a marcação. Os segmentos de esteira podem passar sobre uma área. Verifique a altura no jogo. A escada é uma reserva de espaço e não simula o trajeto do jogador.
+
+Execute `node areas.test.cjs` para testar as marcações.
 
 ## Planejador de produção
 
