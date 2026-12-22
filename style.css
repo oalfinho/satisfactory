@@ -58,3 +58,22 @@ button:disabled{opacity:.38;cursor:default}
 #tiles .unit[aria-pressed=true]{border:2px solid white;background:#f9a545;color:#111}
 .warning{color:var(--accent)}
 @media(max-width:480px){nav{padding:0 4px}nav button{padding:4px;font-size:13px}.plant{padding:8px}}
+.modes{display:flex;gap:6px;margin:14px 0}
+.modes button{flex:1}
+.modes [aria-pressed=true],#connect{background:var(--accent);color:var(--bg);font-weight:650}
+#wireControls label{margin:8px 0}
+#wireControls button{margin:0 8px 10px 0}
+#tiles{position:relative;isolation:isolate}
+#tiles small{display:block;font-size:10px;line-height:12px;color:#cdedf5;white-space:nowrap}
+#tiles .device{color:#e5daff;background:#493a74;border-color:#9f8bda}
+#tiles .picked{outline:2px solid #ffb455;outline-offset:-2px}
+.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#netList{margin-top:18px}
+#netList .line{padding:9px 0}
+#tiles button[data-port]{position:relative}
+
+#tiles .port-in::before,#tiles .port-out::after{content:"";position:absolute;left:calc(50% - 4px);width:8px;height:8px;border-radius:50%;background:#ffb955;top:1px}
+#tiles .port-out::after{top:auto;bottom:1px;background:#71e7c6}
+#tiles button[data-port]{line-height:1.1}
+#tiles button[data-port] small{font-size:9px;line-height:10px}
+#wireControls p{font-size:14px}

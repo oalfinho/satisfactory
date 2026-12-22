@@ -13,7 +13,7 @@ function notice(text){
 function valid(s){
  const map=(value,check)=>value===undefined||(value&&typeof value==='object'&&!Array.isArray(value)&&Object.entries(value).every(([k,v])=>check(k,v)))
  const count=v=>Number.isInteger(v)&&v>=0&&v<=999
- return s && validFloor(s.floor) && map(s.extra,(k,v)=>items.includes(k)&&count(v)) &&
+ return s && validFloor(s.floor) && validNetwork(s.floor?.net) && map(s.extra,(k,v)=>items.includes(k)&&count(v)) &&
  map(s.parallel,(k,v)=>/^[a-z]+-[a-z]+$/.test(k)&&count(v)) &&
  map(s.positions,(k,v)=>Object.hasOwn(names,k)&&Array.isArray(v)&&v.length===2&&v.every(x=>Number.isFinite(x)&&x>=0&&x<=12000)) &&
  belts.includes(s.belt) && Array.isArray(s.goals)&&s.goals.length>0&&s.goals.length<=items.length &&
@@ -30,6 +30,7 @@ function write(key,value){
 }
 function load(next,preset=0){
  if(!valid(next))return notice('Não foi possível carregar este plano.')
+ resetWiring()
  selectedUnit="";floorNo=1
  state={floor:{cols:8,rows:14,places:{}},extra:{},parallel:{},positions:{},...structuredClone(next)}
  moving=false
@@ -70,6 +71,7 @@ function controls(){
 }
 function edit(){controls();calculate(true)}
 function calculate(changed=false){
+ if(changed)cancelLine()
  if(changed)$('preset').selectedIndex=0
  if(document.querySelector('#goals input:invalid')){
   plan=null

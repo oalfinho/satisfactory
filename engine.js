@@ -55,4 +55,4 @@ function solve({goals,imports=[],alts=[],belt=120,extra={}}){
  }
  return {list,nodes,edges,total:list.reduce((sum,n)=>sum+n.count,0)}
 }
-if(typeof module!=='undefined')module.exports={solve,recipes,alternatives,belts}
+if(typeof module!=='undefined')module.exports={solve,recipes,alternatives,belts,names}

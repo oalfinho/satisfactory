@@ -45,3 +45,16 @@ Execute `node test.cjs` com Node.js 20 ou superior. Os testes usam o próprio c�
 ## Dados de referência
 
 [Mineração](https://satisfactory.wiki.gg/wiki/Miner) · [Esteiras](https://satisfactory.wiki.gg/wiki/Conveyor_Belts) · [Lingotes](https://satisfactory.wiki.gg/wiki/Steel_Ingot) · [Vigas](https://satisfactory.wiki.gg/wiki/Steel_Beam) · [Canos](https://satisfactory.wiki.gg/wiki/Steel_Pipe)
+
+## Desenhar conexões na planta
+
+Em **Planta → Conexões**, escolha uma ferramenta. O ponto laranja marca a entrada e o verde a saída. A indicação 1→3 representa uma entrada e três saídas.
+
+1. No projeto **Chapas reforçadas**, coloque um elevador de lingotes de ferro no primeiro andar com destino ao segundo. Escolha uma posição livre nos dois pisos, por exemplo a coluna 6 da fileira 7.
+2. Toque em uma fornalha, marque curvas opcionais nas casas livres e toque no elevador. Confira a taxa e pressione **Ligar esteira**.
+3. No segundo andar, conecte a saída do elevador ao construtor de chapas. Para ramificar uma linha, coloque um divisor antes dos destinos. Use um juntador para somar até três esteiras do mesmo item.
+4. Use uma entrada externa para representar a alimentação da fábrica e um armazém para o produto final. Para refazer uma linha, use **Desligar** abaixo da planta.
+
+O desenho registra as vazões planejadas por trecho e alerta sobre saldos desiguais nos componentes. Não simula o balanceamento físico, o conteúdo das esteiras ou a divisão automática. Confira as colisões e a orientação real das portas no jogo. Se alterar o plano, revise as linhas marcadas com avisos.
+
+Teste adicional com `node logistics.test.cjs`.
